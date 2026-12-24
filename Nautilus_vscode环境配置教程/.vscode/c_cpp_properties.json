@@ -1,0 +1,24 @@
+{
+        "configurations": [
+        {
+            "name": "STM32H723",
+            "compileCommands":[
+                "${workspaceFolder}/build/Debug/compile_commands.json"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE",
+                "USE_PWR_LDO_SUPPLY",
+                "USE_HAL_DRIVER",
+                "STM32H723xx",
+                "ARM_MATH_CM7"
+            ],
+            "cStandard": "gnu23",
+            "cppStandard": "gnu++20",
+            "intelliSenseMode": "gcc-arm",
+            "compilerPath": "E:/cmake_Tool_Chain/arm_gcc_tool_chain/bin/arm-none-eabi-c++.exe"
+        }
+    ],
+    "version": 4
+}

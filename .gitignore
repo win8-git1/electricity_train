@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+build/
+mx.scratch
+.agents/
+bin/

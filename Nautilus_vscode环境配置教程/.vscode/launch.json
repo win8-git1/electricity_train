@@ -1,0 +1,50 @@
+{
+    // 使用 IntelliSense 了解相关属性。
+    // 悬停以查看现有属性的描述。
+    // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+         {
+            "cwd": "${workspaceRoot}",
+            "type": "emberprobe",
+            "request": "attach",
+            "serverpath":"E:/CLionToolchains/openocd_new/bin/openocd.exe",
+            "name": "EmberProbe_attach",
+            "executable": "${workspaceFolder}/build/Debug/FDCAN_BOARD_TO_BOARD.elf",
+            "runToEntryPoint": "main",
+            "rtos": "FreeRTOS",
+            "gdbPath":"E:/cmake_Tool_Chain/arm_gcc_tool_chain/bin/arm-none-eabi-gdb.exe",
+        },
+        {
+            "cwd": "${workspaceRoot}",
+            "type": "emberprobe",
+            "request": "launch",
+            "serverpath":"E:/CLionToolchains/openocd_new/bin/openocd.exe",
+            "name": "EmberProbe_lanch",
+            "executable": "${workspaceFolder}/build/Release/FDCAN_BOARD_TO_BOARD.elf",
+            "runToEntryPoint": "main",
+            "rtos": "FreeRTOS",
+            "gdbPath":"E:/cmake_Tool_Chain/arm_gcc_tool_chain/bin/arm-none-eabi-gdb.exe",     
+        },
+        {
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceFolder}/build/Debug/FDCAN_BOARD_TO_BOARD.elf",
+            "name": "Debug with OpenOCD",
+            "request": "attach",
+            "type": "cortex-debug",
+            "servertype": "openocd",
+            "configFiles": [
+                "${workspaceRoot}/FLASH_Debug.cfg"
+            ],
+            "serverpath":
+                "E:/CLionToolchains/openocd_new/bin/openocd.exe",
+            "searchDir": [
+                "E:/CLionToolchains/openocd_new/share/openocd/scripts"
+            ],
+            "rtos" :  "FreeRTOS",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "gdbPath":"E:/cmake_Tool_Chain/arm_gcc_tool_chain/bin/arm-none-eabi-gdb.exe",
+        },
+    ]
+}
