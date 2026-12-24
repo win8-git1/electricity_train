@@ -1,6 +1,13 @@
 # Vscode环境配置
 
-需要用到的前置知识（简单了解会用即可）：
+
+
+| data       | version | brief                              |
+| ---------- | ------- | ---------------------------------- |
+| 2026.12.5  | 1.0.0   | gcc+cmake+ninja+openocd 全流程配置 |
+| 2026.12.25 | 1.1.0   | 适配ATFE_clang作为编译器           |
+
+需要用到的前置知识（简单了解会用即
 
 1. **cmake 语法**：[现代C++: CMake简明教程](https://www.bilibili.com/video/BV1xa4y1R7vT/?share_source=copy_web&vd_source=397709b76e1626d24f853b432f73e411)
 2. **.json 文件语法**：简单了解即可，理解键值对的含义，[带你快速了解Json以及Json的用法](https://www.bilibili.com/video/BV1954y1p7s6/?spm_id_from=333.337.search-card.all.click&vd_source=42adae14d1d304a7ad180e4e37b24910)
@@ -9,9 +16,7 @@
    - [史上最全的Linux常用命令汇总（超全面！超详细！）](https://wlybsy.blog.csdn.net/article/details/105289038?ops_request_misc=&request_id=&biz_id=102&utm_term=终端指令&utm_medium=distribute.pc_search_result.none-task-blog-2~blog~sobaiduweb~default-2-105289038.541^v3^control&spm=1018.2226.3001.4450)
    - [Windows 终端常用命令，必备！](https://blog.csdn.net/u011074149/article/details/120876427?ops_request_misc=elastic_search_misc&request_id=e35c198d706f1b8b39f2f9eef743016a&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~blog~top_order~default-4-120876427-null-null.541^v3^control&utm_term=windows终端指令大全&spm=1018.2226.3001.4450)
 
-> 注意：本套教程仅适用于 Windows 系统。
-
-## 一、工具链下载
+## 一、工具链
 
 ### 1. 工具链介绍
 
@@ -27,7 +32,11 @@
 
 面向 arm_cortex 内核的交叉编译工具链，可以实现 .c 文件源码编译和调试，实际编译 .c 源码的软件，生成 .elf 文件（可实际执行的二进制文件）。不过它和纯执行的 .hex 文件不一样，还包括调试所需要的很多信息，相对较大。
 
-#### （4）openocd
+#### （4）ATfE(Arm Toolchain for Embedded)
+
+**ATfE** 是 Arm 公司推出的、基于 LLVM 的**免费开源裸机（bare-metal）工具链**，专为 Arm Cortex-M/R/A 等嵌入式处理器设计，**编译速度比gcc快**（源文件数量超过100时会有较为明显的体现）
+
+#### （5）openocd
 
 开源的嵌入式调试软件，通过 swd 协议把 .elf 文件烧录到目标芯片中。
 
@@ -49,6 +58,14 @@
 
 ![arm-none-eabi 工具链下载页](<image_path/屏幕截图 2026-11-11 004256.png>)
 
+**（4）： arm_clang编译器**
+
+![image-20261225002020194](<image_path/image-20261225002020194.png>)
+
+[Releases · arm/arm-toolchain](https://github.com/arm/arm-toolchain/releases)
+
+根据自己的操作系统选择相应的压缩包
+
 **（4）Ninja**
 
 [Releases · ninja-build/ninja · GitHub](https://github.com/ninja-build/ninja/releases)
@@ -65,13 +82,11 @@
 
 新建后把软件解压后的根目录中的 bin 文件夹路径赋值到里面（环境变量越靠前优先级越高，如果把 Mingw64 放到 arm_none_eabi 的前面，可能会出现错误使用编译器的情况，最好是把编译器放前面）。
 
-![bin 文件夹里的内容](<image_path/屏幕截图 2026-11-10 235525.png>)
-
 ![联想截图_20261111100743](<image_path/联想截图_20261111100743.png>)
 
 顺利添加后新开一个终端输入以下指令：
 
-![查看版本号](<image_path/屏幕截图 2026-11-11 102919.png>)
+![image-20261225002843795](<image_path/image-20261225002843795.png>)
 
 出现版本号代表安装成功，报红显示找不到就是没装好。
 
@@ -117,7 +132,7 @@
 
 - **构建执行工具**：Ninja
 - 预设生成的构建文件夹路径：根目录下生成一个 build 文件夹
-- **编译器选择**：arm_none_eabi_gcc
+- **编译器选择**：arm_none_eabi_gcc或者starm_clang
 
 Debug 和 Release 两个配置对象都**继承**于最上面的 default，然后分别配置 debug 和 release 的构建类型。
 
@@ -361,8 +376,31 @@ openocd -f FLASH_Download.cfg
 - `serverpath`：openocd.exe 的路径
 - `searchDir`：OpenOCD 的 scripts 目录
 
-### 5. 需要用到的插件
+### 5:适配ATFE_Clang
+
+**（可看可不看，对编译速度没有太多要求时可以忽略）**
+
+#### 需要修改的文件 
+
+#### （1）： starm-clang.cmake文件
+
+该文件是ST公司夹带的私活，适配ST公司发布的STalcng 想下载这个的唯一途径是下载CUBE_CLT 不好用，我们用的是ARM公司专门支持嵌入式开发的clang，所以要改一下，这里以F4为例（H7和F4的starm-clang.cmake不一样），直接用我改好的替换即可：[F4 starm-clang.cmake](<clang_version/F4/starm-clang.cmake>)、[H7 starm-clang.cmake](<clang_version/H7/starm-clang.cmake>)
+
+![image-20261225004626580](<image_path/image-20261225004626580.png>)
+
+#### （2）： 链接脚本
+
+把READONLY删了即可，不删链接会报错，这东西没啥用，旁边的注释也说了，**只有GCC11支持这个，其他版本可以直接删掉**。改好的链接脚本：[F4 链接脚本](<clang_version/F4/STM32F407xx_FLASH.ld>)、[H7 链接脚本](<clang_version/H7/STM32H723xG_flash.ld>)
+
+![image-20261225004817743](<image_path/image-20261225004817743.png>)
+
+切换 `CMakePresets.json` 里的 `toolchainFile` 即可实现两个编译器的切换
+
+![image-20261225005127229](<image_path/image-20261225005127229.png>)
+
+### 6. 需要用到的插件
 
 ![image-20261205114216432](<image_path/image-20261205114216432.png>)
 
 ![image-20261205114259250](<image_path/image-20261205114259250.png>)
+
